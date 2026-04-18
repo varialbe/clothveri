@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  username      String   @unique
+  password_hash String
+}
+
+model Product {
+  id                  String   @id @default(cuid())
+  brand               String
+  model_season        String
+  is_authentic        Boolean
+  authenticity_reason String
+  resell_price_quick  Int
+  resell_price_max    Int
+  category            String
+  sales_copy          String
+  created_at          DateTime @default(now())
+  images              Image[]
+}
+
+model Image {
+  id             String  @id @default(cuid())
+  product_id     String
+  cloudinary_url String
+  product        Product @relation(fields: [product_id], references: [id], onDelete: Cascade)
+
+  @@index([product_id])
+}
+
+model ApiKey {
+  id         String   @id @default(cuid())
+  key_hash   String   @unique
+  prefix     String
+  created_at DateTime @default(now())
+}

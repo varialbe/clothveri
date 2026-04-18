@@ -1,0 +1,24 @@
+🚨 Starte Anti-AI-Slop Debugger...
+=====================================
+Datum: Sat Apr 18 11:12:15 PM CEST 2026
+
+🕵️‍♂️ 1. Checke .env Datei...
+✅ .env existiert.
+✅ DATABASE_URL ist da
+✅ GEMINI_API_KEY ist da
+✅ CLOUDINARY_URL ist da
+
+🐳 2. Checke Docker Container...
+CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS                   PORTS                                         NAMES
+f6f917b6576e   postgres:16-alpine   "docker-entrypoint.s…"   4 minutes ago   Up 4 minutes (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp   hsprojects_postgres_1
+
+🔥 3. Hole die letzten Error-Logs (Docker Compose)...
+unknown flag: --tail
+
+Usage:  docker [OPTIONS] COMMAND [ARG...]
+
+Run 'docker --help' for more information
+
+📡 4. Checke ob Port 3000 (Next.js) belegt ist...
+COMMAND  PID     USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
+brave   3076 varialbe   63u  IPv6  86793      0t0  TCP ip6-localhost:36094->ip6-localhost:3000 (ESTABLISHED)
