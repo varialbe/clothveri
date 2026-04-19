@@ -67,7 +67,7 @@ export default function LoginPanel() {
               onChange={(event) => setPassword(event.target.value)}
               type="password"
               autoComplete="current-password"
-              placeholder="39dn__dindun37"
+              placeholder=""
             />
           </label>
 
