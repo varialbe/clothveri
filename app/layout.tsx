@@ -3,7 +3,14 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Varialbe Auth",
-  description: "KI-Authentifizierung fuer Fashion-Reselling"
+  description: "KI-Authentifizierung fuer Fashion-Reselling",
+
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Bape Checker',
+  },
+
 };
 
 export default function RootLayout({
