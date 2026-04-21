@@ -32,6 +32,9 @@ export default function DashboardClient({ initialProducts, username }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [apiKey, setApiKey] = useState("");
+  const [queryType, setQueryType] = useState<"BUYER" | "SELLER">("BUYER");
+  const [contextPrice, setContextPrice] = useState("");
+  const [contextDescription, setContextDescription] = useState("");
 
   const previews = useMemo(
     () =>
@@ -73,6 +76,11 @@ export default function DashboardClient({ initialProducts, username }: Props) {
     const formData = new FormData();
     files.forEach((file) => formData.append("images", file));
 
+    // --- NEU: Kontext-Daten anhängen ---
+    formData.append("queryType", queryType);
+    if (contextPrice) formData.append("contextPrice", contextPrice);
+    if (contextDescription) formData.append("contextDescription", contextDescription);
+
     const response = await fetch(`${BASE_PATH}/api/upload`, {
       method: "POST",
       body: formData
@@ -88,7 +96,11 @@ export default function DashboardClient({ initialProducts, username }: Props) {
 
     const data = (await response.json()) as { product: SerializedProduct };
     setProducts((current) => [data.product, ...current]);
+    
+    // Reset nach erfolgreichem Upload
     setFiles([]);
+    setContextPrice("");
+    setContextDescription("");
   }
 
   async function generateApiKey() {
@@ -182,9 +194,45 @@ export default function DashboardClient({ initialProducts, username }: Props) {
               ))}
             </div>
           ) : null}
+          {/* --- NEU: Kontext-Eingaben --- */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', margin: '16px 0' }}>
+            
+            {/* Toggle Switch */}
+            <div style={{ display: 'flex', background: '#f1f5f9', padding: '4px', borderRadius: '8px' }}>
+              <button
+                type="button"
+                onClick={() => setQueryType("BUYER")}
+                style={{ flex: 1, padding: '8px', fontSize: '14px', fontWeight: 500, borderRadius: '6px', background: queryType === "BUYER" ? 'white' : 'transparent', boxShadow: queryType === "BUYER" ? '0 1px 2px rgba(0,0,0,0.05)' : 'none', border: 'none', cursor: 'pointer', transition: 'all 0.2s' }}
+              >
+                🕵️‍♂️ Buyer Check
+              </button>
+              <button
+                type="button"
+                onClick={() => setQueryType("SELLER")}
+                style={{ flex: 1, padding: '8px', fontSize: '14px', fontWeight: 500, borderRadius: '6px', background: queryType === "SELLER" ? 'white' : 'transparent', boxShadow: queryType === "SELLER" ? '0 1px 2px rgba(0,0,0,0.05)' : 'none', border: 'none', cursor: 'pointer', transition: 'all 0.2s' }}
+              >
+                💰 Seller Tool
+              </button>
+            </div>
+
+            {/* Preis & Beschreibung */}
+            <input
+              type="number"
+              placeholder={queryType === "BUYER" ? "Angebotspreis in EUR (optional)" : "Wunschpreis in EUR (optional)"}
+              value={contextPrice}
+              onChange={(e) => setContextPrice(e.target.value)}
+              style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0', outline: 'none', fontSize: '14px' }}
+            />
+            <textarea
+              placeholder="Artikelbeschreibung oder Notizen des Verkäufers..."
+              value={contextDescription}
+              onChange={(e) => setContextDescription(e.target.value)}
+              style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0', minHeight: '80px', resize: 'vertical', outline: 'none', fontSize: '14px', fontFamily: 'inherit' }}
+            />
+          </div>
+          {/* --- ENDE NEU --- */}
 
           {error ? <p className="error-text">{error}</p> : null}
-
           <button className="primary-button wide" disabled={loading} type="submit">
             {loading ? <Loader2 className="spin" size={18} /> : <BadgeCheck size={18} />}
             {loading ? "Gemini prueft..." : "Scan starten"}
@@ -241,9 +289,12 @@ export default function DashboardClient({ initialProducts, username }: Props) {
 }
 
 function ProductCard({ product, index }: { product: SerializedProduct; index: number }) {
-  const image = product.images[0]?.cloudinary_url;
-
-  return (
+  // Wir nehmen das Bild und klatschen den BASE_PATH (/auth) davor
+  const rawImage = product.images[0]?.cloudinary_url;
+  // Wir schneiden den reinen Dateinamen aus dem Pfad (z.B. "123.webp")
+  const filename = rawImage ? rawImage.split('/').pop() : null;
+  // Wir leiten die URL über unsere neue API-Route
+  const image = filename ? `${BASE_PATH}/api/images/${filename}` : null;return (
     <motion.article
       className={index % 5 === 0 ? "scan-card wide-card" : "scan-card"}
       initial={{ opacity: 0, y: 16 }}
@@ -252,7 +303,14 @@ function ProductCard({ product, index }: { product: SerializedProduct; index: nu
       transition={{ duration: 0.28 }}
       layout
     >
-      {image ? <img className="product-image" alt={product.brand} src={image} /> : null}
+      {/* --- HIER IST DAS UPDATE --- */}
+      {image ? (
+        <div className="product-image-container">
+          <img className="product-image" alt={product.brand} src={image} />
+        </div>
+      ) : null}
+      {/* --- ENDE UPDATE --- */}
+      
       <div className="scan-content">
         <div className="scan-meta">
           <span className={product.is_authentic ? "pill authentic" : "pill danger"}>

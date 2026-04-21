@@ -11,17 +11,17 @@ model User {
   id            String    @id @default(cuid())
   username      String    @unique
   password_hash String
-  products      Product[] // NEU: Ein User kann viele Produkte/Scans besitzen
+  products      Product[]
 }
 
 model Product {
   id                  String   @id @default(cuid())
   // --- KONTEXT VOM USER ---
-  query_type          String   @default("BUYER") // "BUYER" oder "SELLER"
-  context_price       Float?   // Der Preis auf Vinted/Flohmarkt
-  context_description String?  // Die Beschreibung des Verkäufers
+  query_type          String   @default("BUYER")
+  context_price       Float?   
+  context_description String?  
   
-  // --- AI RESULTATE (schon da) ---
+  // --- AI RESULTATE ---
   brand               String
   model_season        String
   is_authentic        Boolean
@@ -34,9 +34,19 @@ model Product {
   created_at          DateTime @default(now())
   
   // --- RELATIONEN ---
-  user_id             String?  // NEU: Wem gehört dieser Scan?
+  user_id             String?  
   user                User?    @relation(fields: [user_id], references: [id])
-  images              Image[]
+  images              Image[]  // <--- Das hier hat den Fehler geworfen
+}
+
+// DAS HIER HAT GEFEHLT:
+model Image {
+  id             String  @id @default(cuid())
+  product_id     String
+  cloudinary_url String
+  product        Product @relation(fields: [product_id], references: [id], onDelete: Cascade)
+
+  @@index([product_id])
 }
 
 model ApiKey {

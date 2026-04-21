@@ -2,6 +2,5 @@ node_modules
 .next
 .env
 .git
-main.hi
-main.o
 *.log
+dist

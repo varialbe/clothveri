@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import { BadgeCheck, ShieldCheck } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { BASE_PATH } from "@/lib/base-path";
 
 export const dynamic = "force-dynamic";
-
 export default async function CertificatePage({
   params
 }: {
@@ -55,11 +55,22 @@ export default async function CertificatePage({
           </dl>
         </div>
 
-        <div className="certificate-gallery">
-          {product.images.map((image) => (
-            <img alt={`${product.brand} Scan`} key={image.id} src={image.cloudinary_url} />
-          ))}
-        </div>
+<div className="certificate-gallery">
+  {product.images.map((image) => {
+    const filename = image.cloudinary_url.split('/').pop();
+    
+    return (
+      <div className="image-container" key={image.id}>
+        <img 
+          alt={`${product.brand} Scan`} 
+          /* VORHER: src={`auth/api/images/${filename}`} */
+          /* NACHHER: */
+          src={`${BASE_PATH}/api/images/${filename}`} 
+        />
+      </div>
+    );
+  })}
+</div>
       </section>
     </main>
   );

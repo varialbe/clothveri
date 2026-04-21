@@ -365,11 +365,25 @@ input:focus {
   grid-column: span 2;
 }
 
+.product-image-container {
+  width: 100%;
+  height: 220px; /* Einheitliche Höhe für alle Bilder */
+  overflow: hidden;
+  background: #111; /* Dunkler Hintergrund, falls ein Bild fehlt */
+  border-radius: 12px 12px 0 0; /* Rundung oben, passend zur Karte */
+}
+
 .product-image {
   width: 100%;
-  height: 210px;
-  object-fit: cover;
-  border-bottom: 1px solid var(--line);
+  height: 100%;
+  object-fit: cover; 
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .wide-card .product-image-container {
+    height: 320px; /* Größeres Bild für die große Karte */
+  }
 }
 
 .scan-content {

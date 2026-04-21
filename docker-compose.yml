@@ -17,7 +17,8 @@ services:
       retries: 20
 
   web:
-    build: .
+    image: fashion-app
+    # build: .
     restart: unless-stopped
     depends_on:
       postgres:
@@ -25,10 +26,15 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL:-postgresql://fashion:fashion_password@postgres:5432/fashion_auth?schema=public}
       GEMINI_API_KEY: ${GEMINI_API_KEY}
-      CLOUDINARY_URL: ${CLOUDINARY_URL}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      # CLOUDINARY_URL: ${CLOUDINARY_URL}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      UPLOAD_DIR: /app/public/uploads
     ports:
       - "3000:3000"
+    volumes:
+      # Mappt den lokalen Ordner "./uploads" auf deinem Laptop in den Container
+      - ./uploads:/app/public/uploads
     command: sh -c "npx prisma migrate deploy && npx prisma db seed && npm run start"
 
 volumes:
