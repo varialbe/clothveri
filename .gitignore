@@ -1,7 +1,8 @@
 node_modules
 .next
 .env
-.env*.local
-dist
-coverage
 *.log
+uploads/*
+!uploads/.gitkeep
+public/uploads/*
+!public/uploads/.gitkeep
