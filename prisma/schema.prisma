@@ -8,13 +8,20 @@ datasource db {
 }
 
 model User {
-  id            String   @id @default(cuid())
-  username      String   @unique
+  id            String    @id @default(cuid())
+  username      String    @unique
   password_hash String
+  products      Product[] // NEU: Ein User kann viele Produkte/Scans besitzen
 }
 
 model Product {
   id                  String   @id @default(cuid())
+  // --- KONTEXT VOM USER ---
+  query_type          String   @default("BUYER") // "BUYER" oder "SELLER"
+  context_price       Float?   // Der Preis auf Vinted/Flohmarkt
+  context_description String?  // Die Beschreibung des Verkäufers
+  
+  // --- AI RESULTATE (schon da) ---
   brand               String
   model_season        String
   is_authentic        Boolean
@@ -23,17 +30,13 @@ model Product {
   resell_price_max    Int
   category            String
   sales_copy          String
+  
   created_at          DateTime @default(now())
+  
+  // --- RELATIONEN ---
+  user_id             String?  // NEU: Wem gehört dieser Scan?
+  user                User?    @relation(fields: [user_id], references: [id])
   images              Image[]
-}
-
-model Image {
-  id             String  @id @default(cuid())
-  product_id     String
-  cloudinary_url String
-  product        Product @relation(fields: [product_id], references: [id], onDelete: Cascade)
-
-  @@index([product_id])
 }
 
 model ApiKey {

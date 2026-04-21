@@ -22,6 +22,7 @@ export async function uploadImageToCloudinary(buffer: Buffer, filename: string) 
         resource_type: "image",
         use_filename: true,
         unique_filename: true,
+        timeout: 120000, // <--- FIX: 120 Sekunden Timeout, damit er nicht beim kleinsten Lag abbricht
       },
       (error, result) => {
         if (error) {

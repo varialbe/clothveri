@@ -35,7 +35,6 @@ export async function analyzeFashionImages(images: GeminiImageInput[]) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY missing");
 
-  // UPDATE 2026: Neuer Endpunkt v1beta und neues Modell gemini-3-flash-preview
   const modelId = "gemini-3-flash-preview";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${apiKey}`;
 
@@ -51,13 +50,27 @@ export async function analyzeFashionImages(images: GeminiImageInput[]) {
               mimeType: img.mimeType
             }
           })),
-          { text: "Analysiere dieses Item jetzt." }
+          { text: "Analysiere dieses Item jetzt und gib ausschließlich das JSON aus." }
         ]
       }
     ],
     generationConfig: {
       responseMimeType: "application/json",
-      // Gemini 3 Feature: Wir setzen Thinking auf high für maximale Präzision bei der Echtheitsprüfung
+      // Wir zwingen die API zusätzlich auf das genaue Schema
+      responseJsonSchema: {
+        type: "object",
+        properties: {
+          marke: { type: "string" },
+          modell_saison: { type: "string" },
+          is_authentic: { type: "boolean" },
+          authenticity_reason: { type: "string" },
+          resell_price_quick: { type: "number" },
+          resell_price_max: { type: "number" },
+          category: { type: "string" },
+          sales_copy: { type: "string" }
+        },
+        required: ["marke", "modell_saison", "is_authentic", "resell_price_quick", "resell_price_max"]
+      },
       thinkingConfig: {
         thinkingLevel: "high"
       }
@@ -80,13 +93,24 @@ export async function analyzeFashionImages(images: GeminiImageInput[]) {
   const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!text) throw new Error("Leere Antwort von Gemini 3");
 
-  // Säuberung falls doch Markdown kommt
-  const cleanText = text.replace(/```json/g, "").replace(/```/g, "").trim();
+  // --- DER FIX: ROBUSTES JSON PARSING ---
+  // Wir suchen gezielt den ersten { und den letzten }
+  const firstBrace = text.indexOf('{');
+  const lastBrace = text.lastIndexOf('}');
+
+  if (firstBrace === -1 || lastBrace === -1 || lastBrace < firstBrace) {
+      console.error("Kein gültiges JSON-Format gefunden:", text);
+      throw new Error("Gemini hat kein JSON generiert.");
+  }
+
+  const jsonString = text.substring(firstBrace, lastBrace + 1);
 
   try {
-    return normalizeAnalysis(JSON.parse(cleanText));
+    const parsed = JSON.parse(jsonString);
+    return normalizeAnalysis(parsed);
   } catch (e) {
-    console.error("Parse Error:", text);
+    console.error("Parse Error. Isolierter String war:", jsonString);
+    console.error("Gesamter Text war:", text);
     throw new Error("Ungültiges JSON von Gemini 3");
   }
 }
